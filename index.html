@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CRM Híbrido</title><style>
+:root{--bg:#f4f6f9;--ink:#0f1b2d;--mut:#4a5568;--pri:#0b5cd5;--card:#fff;--ln:#d5dbe5;--vf:#0a6b3d;--vb:#dff5e8;--af:#7a4e00;--ab:#fff1cf;--rf:#a31c1c;--rb:#fde2e2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:.2rem 0 .6rem}h2{font-size:1rem;color:var(--pri);text-transform:uppercase;letter-spacing:.02em}
+.top{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.top input{flex:1 1 220px;min-width:0}
+input,select{width:100%;padding:.6rem;border:1px solid var(--ln);border-radius:8px;font:inherit;min-height:44px}
+label{display:block;margin:.5rem 0;font-weight:600}
+.btn{display:inline-block;min-height:44px;padding:.5rem .9rem;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.chip{background:#1e3a5f;padding:.3rem .7rem;border-radius:99px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1rem;padding:1rem;max-width:1400px;margin:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+section,.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:1rem}
+.mut{color:var(--mut)}.err{color:var(--rf);font-weight:600}
+.lista{list-style:none;padding:0;margin:0 0 .6rem}
+.lnk{background:none;border:0;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:.4rem 0;text-align:left;text-decoration:underline}
+.qa{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.qa .btn{font-size:.85rem;padding:.3rem .6rem}
+.tk{border:1px solid var(--ln);border-radius:10px;padding:.7rem;margin:.5rem 0;width:100%;text-align:left;background:#fff;font:inherit;cursor:pointer;display:block}
+.tk[aria-pressed=true]{border:2px solid var(--pri)}
+.b{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.8rem;font-weight:700}
+.verde{background:var(--vb);color:var(--vf)}.amarillo{background:var(--ab);color:var(--af)}.rojo{background:var(--rb);color:var(--rf)}
+.bit{border-left:3px solid var(--ln);padding:.1rem .6rem;margin:.4rem 0;font-size:.9rem}
+dialog{border:0;border-radius:12px;padding:1.2rem;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:8px;display:none;z-index:9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem}
+.kpi{padding:1rem;border-radius:12px;text-align:center;font-size:2rem;font-weight:800}
+.kpi small{display:block;font-size:.8rem;font-weight:600}
+.wrap{max-width:1100px;margin:auto;padding:0 1rem 2rem}
+.wrap section{margin:1rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--ln);padding:.5rem;text-align:left;vertical-align:top}th{background:var(--ink);color:#fff}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+details{margin:.4rem 0}summary{cursor:pointer;font-weight:700}
+#barra{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:rgba(255,255,255,.45);cursor:progress;overflow:hidden}
+#barra:not(:popover-open){display:none}
+#barra i{position:absolute;top:0;left:0;height:5px;width:100%;background:linear-gradient(90deg,transparent,#0b5cd5,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:corre 1s linear infinite}
+#barra span{position:absolute;top:1rem;left:50%;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:.5rem 1rem;border-radius:99px;font-weight:700}
+@keyframes corre{from{background-position:-40% 0}to{background-position:140% 0}}
+@media(prefers-reduced-motion:reduce){#barra i{animation:none;background:#0b5cd5}}
+</style></head>
+<body>
+<header class="top"><strong>CRM Híbrido</strong>
+<input id="q" type="search" placeholder="Buscar: nombre, teléfono, #ID ticket o equipo…" aria-label="Buscador instantáneo">
+<button class="btn pri" id="nuevo">+ Nuevo Cliente</button>
+<a class="btn" href="panel.html" id="lp" hidden>Panel</a><span id="rol" class="chip"></span></header>
+<main class="grid">
+<section><h2>1. Ficha maestra</h2><ul id="res" class="lista"></ul><div id="c1"><p class="mut">Buscá o creá un cliente.</p></div></section>
+<section><h2>2. Bitácora unificada</h2><div id="c2"></div></section>
+<section><h2>3. Tickets por activo</h2><div id="c3"></div></section>
+</main>
+
+<dialog id="dN"><form method="dialog" id="fN"><h2>Alta rápida</h2>
+<label>Nombre<input name="nombre" required></label>
+<label>WhatsApp<input name="whatsapp" inputmode="tel"></label>
+<label>Segmento<select name="segmento"><option>Nuevo</option><option>Frecuente</option><option>VIP</option></select></label>
+<label>Equipo<input name="equipo" required></label>
+<button class="btn pri">Guardar</button> <button class="btn" type="button" id="xN">Cancelar</button></form></dialog>
+
+<dialog id="dF"><form method="dialog" id="fF"><h2>Costos del ticket</h2>
+<label>Costo<input name="costo" type="number" min="0" step="0.01" required></label>
+<label>Cobro<input name="cobro" type="number" min="0" step="0.01" required></label>
+<button class="btn pri">Guardar</button> <button class="btn" type="button" id="xF">Cancelar</button></form></dialog>
+
+<script>
+// 1) Pegá acá la URL de tu Web App de Apps Script (termina en /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzc1bIicQ7ecy40KRQawbfMapoDLBlNNPR-AOsmSUhCn7zY6jIBJ8eDQEpU_g_gJ2Ps/exec';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ses = () => JSON.parse(sessionStorage.getItem('ses') || 'null');
+
+let _n = 0;
+function cargando(on) {
+  _n += on ? 1 : -1;
+  let b = $('#barra');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'barra'; b.setAttribute('popover', 'manual');
+    b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Procesando solicitud');
+    b.innerHTML = '<i></i><span>Procesando solicitud…</span>'; document.body.append(b);
+  }
+  const abierto = b.matches(':popover-open');
+  if (_n > 0 && !abierto) b.showPopover();
+  if (_n <= 0 && abierto) { _n = 0; b.hidePopover(); }
+}
+const SOLO_LECTURA = ['login', 'buscar', 'ficha', 'panel'];
+async function api(accion, d = {}) {
+  cargando(true);
+  try {
+    const r = await _api(accion, d);
+    if (SOLO_LECTURA.indexOf(accion) < 0) toast('✓ Listo, se guardó correctamente');
+    return r;
+  } catch (e) {
+    throw (e instanceof TypeError) ? new Error('Sin conexión con el servidor. Revisá tu internet y la URL de Apps Script.') : e;
+  } finally { cargando(false); }
+}
+async function _api(accion, d = {}) {
+  const s = ses() || {};
+  // text/plain evita el preflight CORS con Apps Script
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion, pin: s.pin, usuario: s.usuario, ...d })
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+function toast(m) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = m; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function pedirLogin() {
+  return new Promise(ok => {
+    if (ses()) return ok(ses());
+    const d = document.createElement('dialog');
+    d.innerHTML = '<h2>Ingresar</h2><label>Nombre<input id="lu" autocomplete="name"></label><label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><p id="le" class="err" role="alert"></p><button class="btn pri" id="lb">Entrar</button>';
+    document.body.append(d); d.showModal();
+    d.addEventListener('cancel', e => e.preventDefault());
+    $('#lb', d).onclick = async () => {
+      sessionStorage.setItem('ses', JSON.stringify({ pin: $('#lp', d).value, usuario: $('#lu', d).value || 'Usuario' }));
+      try {
+        const r = await api('login');
+        sessionStorage.setItem('ses', JSON.stringify({ ...ses(), rol: r.rol }));
+        d.close(); ok(ses());
+      } catch (e) { sessionStorage.removeItem('ses'); $('#le', d).textContent = e.message; }
+    };
+  });
+}
+</script>
+<script>
+let F = null, TK = null, t0 = 0, tm;
+const QA = ['Esperando repuesto', 'Avisar retiro', 'Test OK', 'En reparación', 'Presupuesto pendiente', 'Finalizado'];
+const sup = () => ses().rol === 'Supervisor';
+const money = n => '$' + Number(n || 0).toLocaleString('es-AR');
+const run = async fn => { try { await fn(); } catch (e) { toast(e.message); } };
+
+pedirLogin().then(s => { $('#rol').textContent = s.rol + ' · ' + s.usuario; if (sup()) $('#lp').hidden = false; });
+
+$('#q').oninput = () => { clearTimeout(tm); tm = setTimeout(() => run(buscar), 300); };
+async function buscar() {
+  const q = $('#q').value.trim(); if (q.length < 2) { $('#res').innerHTML = ''; return; }
+  const r = await api('buscar', { q });
+  $('#res').innerHTML = r.map(c => `<li><button class="lnk" data-id="${esc(c.id)}">${esc(c.id)} · ${esc(c.nombre)}</button></li>`).join('') || '<li class="mut">Sin resultados</li>';
+}
+$('#res').onclick = e => { const b = e.target.closest('button'); if (b) { run(() => abrir(b.dataset.id)); $('#res').innerHTML = ''; } };
+
+async function abrir(id) {
+  F = await api('ficha', { cliente_id: id });
+  TK = (F.tickets.find(t => t.is_locked !== 'SI') || F.tickets[0] || {}).id;
+  pintar();
+}
+
+function pintar() {
+  const c = F.cliente, t = F.tickets.find(x => x.id === TK);
+  $('#c1').innerHTML = `<p><b>ID:</b> #${esc(c.id)}<br><b>Cliente:</b> ${esc(c.nombre)}<br><b>WhatsApp:</b> ${esc(c.whatsapp)}<br><b>Segmento:</b> ${esc(c.segmento)}<br><b>Drive:</b> ${c.drive_url ? `<a href="${esc(c.drive_url)}" target="_blank" rel="noopener">Carpeta</a>` : '—'}</p>
+  <p class="mut">PK autogenerada · Soft Delete (solo archivar)</p>${sup() ? '<button class="btn" data-a="archivar">Archivar cliente</button>' : ''}`;
+  const lock = !t || t.is_locked === 'SI';
+  $('#c2').innerHTML = (F.bitacora.map(h => `<div class="bit"><b>[${esc(String(h.fecha_utc).slice(11, 16))} · ${esc(h.usuario)}]</b> ${esc(h.ticket_id)}: ${esc(h.accion)}</div>`).join('') || '<p class="mut">Sin movimientos.</p>')
+    + `<h3>Quick-Actions ${t ? '· ' + esc(t.id) : ''}</h3><div class="qa">${QA.map(a => `<button class="btn" data-a="estado" data-v="${a}" ${lock ? 'disabled' : ''}>${a}</button>`).join('')}</div>`;
+  $('#c3').innerHTML = F.tickets.map(k => `<button class="tk" data-t="${esc(k.id)}" aria-pressed="${k.id === TK}">
+    <b>#${esc(k.id)} · ${esc(k.equipo)}</b> <span class="b ${k.semaforo}">${k.semaforo.toUpperCase()}</span> ${k.pago === 'Pagado' ? '<span class="b verde">PAGADO</span>' : '<span class="b amarillo">PENDIENTE</span>'} ${k.is_locked === 'SI' ? '🔒' : ''}<br>
+    Estado: ${esc(k.estado)} · Inicio: ${esc(String(k.inicio_utc).slice(0, 10))}${k.cierre_utc ? ' · Cierre: ' + esc(String(k.cierre_utc).slice(0, 10)) + ' (Inmutable)' : ''}
+    ${k.cobro !== undefined ? `<br><span class="mut">Costo ${money(k.costo)} | Cobro ${money(k.cobro)} | Neto ${money(k.neto)}</span>` : ''}</button>`).join('')
+    + `<button class="btn pri" data-a="ticket">+ Asociar nuevo equipo / ticket</button>`
+    + (sup() && t && !lock ? ` <button class="btn" data-a="fin">Costos</button> <button class="btn" data-a="pagar">Marcar pagado</button>` : '');
+}
+
+document.addEventListener('click', e => {
+  const k = e.target.closest('[data-t]'); if (k) { TK = k.dataset.t; return pintar(); }
+  const b = e.target.closest('[data-a]'); if (!b || !F) return;
+  const a = b.dataset.a;
+  run(async () => {
+    if (a === 'estado') await api('estado', { ticket_id: TK, estado: b.dataset.v });
+    if (a === 'pagar') await api('pagar', { ticket_id: TK });
+    if (a === 'fin') return $('#dF').showModal();
+    if (a === 'ticket') { const eq = prompt('Equipo (ej. Consola PS4):'); if (!eq) return; await api('crearTicket', { cliente_id: F.cliente.id, equipo: eq }); }
+    if (a === 'archivar') { if (!confirm('¿Archivar cliente? No se borra, solo se oculta.')) return; await api('archivar', { cliente_id: F.cliente.id }); F = null; $('#c1').innerHTML = $('#c2').innerHTML = $('#c3').innerHTML = ''; return toast('Cliente archivado'); }
+    await abrir(F.cliente.id);
+  });
+});
+
+$('#nuevo').onclick = () => { t0 = Date.now(); $('#fN').reset(); $('#dN').showModal(); };
+$('#xN').onclick = () => $('#dN').close();
+$('#fN').onsubmit = e => { const d = Object.fromEntries(new FormData(e.target)); run(async () => { const r = await api('alta', { ...d, seg: Math.round((Date.now() - t0) / 1000) }); toast('Alta en ' + Math.round((Date.now() - t0) / 1000) + ' s'); await abrir(r.cliente_id); }); };
+$('#xF').onclick = () => $('#dF').close();
+$('#fF').onsubmit = e => { const d = Object.fromEntries(new FormData(e.target)); run(async () => { await api('finanzas', { ticket_id: TK, ...d }); await abrir(F.cliente.id); }); };
+</script></body></html>

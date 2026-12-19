@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Panel Directivo · CRM Híbrido</title><style>
+:root{--bg:#f4f6f9;--ink:#0f1b2d;--mut:#4a5568;--pri:#0b5cd5;--card:#fff;--ln:#d5dbe5;--vf:#0a6b3d;--vb:#dff5e8;--af:#7a4e00;--ab:#fff1cf;--rf:#a31c1c;--rb:#fde2e2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:.2rem 0 .6rem}h2{font-size:1rem;color:var(--pri);text-transform:uppercase;letter-spacing:.02em}
+.top{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.top input{flex:1 1 220px;min-width:0}
+input,select{width:100%;padding:.6rem;border:1px solid var(--ln);border-radius:8px;font:inherit;min-height:44px}
+label{display:block;margin:.5rem 0;font-weight:600}
+.btn{display:inline-block;min-height:44px;padding:.5rem .9rem;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.chip{background:#1e3a5f;padding:.3rem .7rem;border-radius:99px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1rem;padding:1rem;max-width:1400px;margin:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+section,.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:1rem}
+.mut{color:var(--mut)}.err{color:var(--rf);font-weight:600}
+.lista{list-style:none;padding:0;margin:0 0 .6rem}
+.lnk{background:none;border:0;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:.4rem 0;text-align:left;text-decoration:underline}
+.qa{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.qa .btn{font-size:.85rem;padding:.3rem .6rem}
+.tk{border:1px solid var(--ln);border-radius:10px;padding:.7rem;margin:.5rem 0;width:100%;text-align:left;background:#fff;font:inherit;cursor:pointer;display:block}
+.tk[aria-pressed=true]{border:2px solid var(--pri)}
+.b{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.8rem;font-weight:700}
+.verde{background:var(--vb);color:var(--vf)}.amarillo{background:var(--ab);color:var(--af)}.rojo{background:var(--rb);color:var(--rf)}
+.bit{border-left:3px solid var(--ln);padding:.1rem .6rem;margin:.4rem 0;font-size:.9rem}
+dialog{border:0;border-radius:12px;padding:1.2rem;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:8px;display:none;z-index:9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem}
+.kpi{padding:1rem;border-radius:12px;text-align:center;font-size:2rem;font-weight:800}
+.kpi small{display:block;font-size:.8rem;font-weight:600}
+.wrap{max-width:1100px;margin:auto;padding:0 1rem 2rem}
+.wrap section{margin:1rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--ln);padding:.5rem;text-align:left;vertical-align:top}th{background:var(--ink);color:#fff}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+details{margin:.4rem 0}summary{cursor:pointer;font-weight:700}
+#barra{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:rgba(255,255,255,.45);cursor:progress;overflow:hidden}
+#barra:not(:popover-open){display:none}
+#barra i{position:absolute;top:0;left:0;height:5px;width:100%;background:linear-gradient(90deg,transparent,#0b5cd5,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:corre 1s linear infinite}
+#barra span{position:absolute;top:1rem;left:50%;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:.5rem 1rem;border-radius:99px;font-weight:700}
+@keyframes corre{from{background-position:-40% 0}to{background-position:140% 0}}
+@media(prefers-reduced-motion:reduce){#barra i{animation:none;background:#0b5cd5}}
+</style></head>
+<body>
+<header class="top"><strong>Panel Directivo</strong><a class="btn" href="index.html">← Volver al CRM</a><span id="rol" class="chip"></span></header>
+<div class="wrap">
+<div id="live"><p class="mut">Cargando…</p></div>
+
+<section><h2>Hoja de ruta · 4 fases</h2><div class="fases">
+<div class="card"><h3>1. Modelado de procesos</h3><p>Regla de 30 s, desplegables fijos, semáforo V/A/R, RBAC.</p></div>
+<div class="card"><h3>2. Arquitectura core</h3><p>4 tablas con integridad referencial, interfaz 3 columnas, margen neto determinista.</p></div>
+<div class="card"><h3>3. Orquestación y nube</h3><p>Webhooks Apps Script, evidencias WebP &lt;300 KB, carpeta Drive por cliente, IA sin cálculos.</p></div>
+<div class="card"><h3>4. Despliegue y escalado</h3><p>KPI de capacitación, alertas de tickets estancados, manual operativo.</p></div></div></section>
+
+<section><h2>Viabilidad económica · TCO a 3 años</h2><table>
+<tr><th>Dimensión</th><th>CRM comercial</th><th>CRM híbrido propio</th></tr>
+<tr><td>Licencias</td><td>USD 25–80+ por usuario/mes</td><td>USD 0</td></tr>
+<tr><td>Datos</td><td>Servidores de terceros, vendor lock-in</td><td>Soberanía total (GitHub + Sheets)</td></tr>
+<tr><td>Adaptabilidad</td><td>Flujos rígidos, consultores</td><td>100% a medida</td></tr>
+<tr><td>TCO 36 meses (5 personas)</td><td>USD 4.500–14.400</td><td>USD 0 en licencias</td></tr></table></section>
+
+<section><h2>Impacto operativo</h2><table>
+<tr><th>Antes</th><th>Después</th></tr>
+<tr><td>Doble carga administrativa</td><td>Quick-Actions: 1 clic, 0 escritura</td></tr>
+<tr><td>Capacitación de semanas</td><td>Capacitación en &lt;15 min</td></tr>
+<tr><td>Órdenes mezcladas por cliente</td><td>Ticket independiente por activo</td></tr>
+<tr><td>Pérdidas detectadas a fin de mes</td><td>Supervisión por excepción (semáforo)</td></tr></table></section>
+
+<section><h2>Gobernanza, seguridad y riesgos</h2><table>
+<tr><th>Riesgo</th><th>Control</th></tr>
+<tr><td>Fuga o alteración de márgenes</td><td>RBAC en servidor + bloqueo is_locked tras Finalizado + Pagado</td></tr>
+<tr><td>Errores de IA en cálculos</td><td>Sumas y márgenes 100% por código determinista</td></tr>
+<tr><td>Pérdida de historial</td><td>Soft Delete: solo Archivado, sin borrado físico</td></tr>
+<tr><td>Saturación de Drive</td><td>Evidencias a WebP &lt;300 KB antes de subir</td></tr>
+<tr><td>Barreras de usabilidad</td><td>HTML5 semántico, teclado, contraste 4.5:1, mobile-first (WCAG 2.1 AA)</td></tr></table></section>
+
+<section><h2>Criterios Go / No-Go</h2><table>
+<tr><th>KPI</th><th>Criterio</th></tr>
+<tr><td>1. Velocidad</td><td>Alta de cliente + ticket en &lt;30 s sin asistencia</td></tr>
+<tr><td>2. Exactitud financiera</td><td>0% de desvío entre neto calculado y arqueo manual</td></tr>
+<tr><td>3. Modularidad</td><td>2+ activos por cliente sin cruce de estados</td></tr>
+<tr><td>4. Seguridad RBAC</td><td>Edición bloqueada en tickets Finalizado + Pagado</td></tr></table></section>
+</div>
+<script>
+// 1) Pegá acá la URL de tu Web App de Apps Script (termina en /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbzc1bIicQ7ecy40KRQawbfMapoDLBlNNPR-AOsmSUhCn7zY6jIBJ8eDQEpU_g_gJ2Ps/exec';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ses = () => JSON.parse(sessionStorage.getItem('ses') || 'null');
+
+let _n = 0;
+function cargando(on) {
+  _n += on ? 1 : -1;
+  let b = $('#barra');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'barra'; b.setAttribute('popover', 'manual');
+    b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Procesando solicitud');
+    b.innerHTML = '<i></i><span>Procesando solicitud…</span>'; document.body.append(b);
+  }
+  const abierto = b.matches(':popover-open');
+  if (_n > 0 && !abierto) b.showPopover();
+  if (_n <= 0 && abierto) { _n = 0; b.hidePopover(); }
+}
+const SOLO_LECTURA = ['login', 'buscar', 'ficha', 'panel'];
+async function api(accion, d = {}) {
+  cargando(true);
+  try {
+    const r = await _api(accion, d);
+    if (SOLO_LECTURA.indexOf(accion) < 0) toast('✓ Listo, se guardó correctamente');
+    return r;
+  } catch (e) {
+    throw (e instanceof TypeError) ? new Error('Sin conexión con el servidor. Revisá tu internet y la URL de Apps Script.') : e;
+  } finally { cargando(false); }
+}
+async function _api(accion, d = {}) {
+  const s = ses() || {};
+  // text/plain evita el preflight CORS con Apps Script
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion, pin: s.pin, usuario: s.usuario, ...d })
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+function toast(m) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = m; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function pedirLogin() {
+  return new Promise(ok => {
+    if (ses()) return ok(ses());
+    const d = document.createElement('dialog');
+    d.innerHTML = '<h2>Ingresar</h2><label>Nombre<input id="lu" autocomplete="name"></label><label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><p id="le" class="err" role="alert"></p><button class="btn pri" id="lb">Entrar</button>';
+    document.body.append(d); d.showModal();
+    d.addEventListener('cancel', e => e.preventDefault());
+    $('#lb', d).onclick = async () => {
+      sessionStorage.setItem('ses', JSON.stringify({ pin: $('#lp', d).value, usuario: $('#lu', d).value || 'Usuario' }));
+      try {
+        const r = await api('login');
+        sessionStorage.setItem('ses', JSON.stringify({ ...ses(), rol: r.rol }));
+        d.close(); ok(ses());
+      } catch (e) { sessionStorage.removeItem('ses'); $('#le', d).textContent = e.message; }
+    };
+  });
+}
+</script>
+<script>
+const money = n => '$' + Number(n || 0).toLocaleString('es-AR');
+pedirLogin().then(async s => {
+  $('#rol').textContent = s.rol + ' · ' + s.usuario;
+  try {
+    const p = await api('panel');
+    $('#live').innerHTML = `<div class="kpis">
+      <div class="kpi verde">${p.verde}<small>Verde · Óptimo</small></div>
+      <div class="kpi amarillo">${p.amarillo}<small>Amarillo · Atención</small></div>
+      <div class="kpi rojo">${p.rojo}<small>Rojo · Crítico</small></div>
+      <div class="kpi card">${money(p.neto)}<small>Neto cerrado y pagado</small></div>
+      <div class="kpi card">${p.seg_prom ?? '—'}<small>Seg. promedio de alta (KPI &lt;30)</small></div></div>
+      <section><h2>Tickets en amarillo / rojo</h2><table><tr><th>Ticket</th><th>Cliente</th><th>Equipo</th><th>Estado</th><th>Días sin mov.</th><th>Semáforo</th></tr>
+      ${p.alertas.map(t => `<tr><td>${esc(t.id)}</td><td>${esc(t.cliente)}</td><td>${esc(t.equipo)}</td><td>${esc(t.estado)}</td><td>${t.dias}</td><td><span class="b ${t.semaforo}">${t.semaforo.toUpperCase()}</span></td></tr>`).join('') || '<tr><td colspan="6">Sin alertas 🎉</td></tr>'}</table></section>`;
+  } catch (e) { $('#live').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+});
+</script></body></html>
