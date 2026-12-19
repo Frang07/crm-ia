@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Configuración · CRM Híbrido</title><style>
+:root{--bg:#f4f6f9;--ink:#0f1b2d;--mut:#4a5568;--pri:#0b5cd5;--card:#fff;--ln:#d5dbe5;--vf:#0a6b3d;--vb:#dff5e8;--af:#7a4e00;--ab:#fff1cf;--rf:#a31c1c;--rb:#fde2e2}
+*{box-sizing:border-box}
+body{margin:0;font:15px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
+h1,h2,h3{margin:.2rem 0 .6rem}h2{font-size:1rem;color:var(--pri);text-transform:uppercase;letter-spacing:.02em}
+.top{background:var(--ink);color:#fff;padding:.6rem 1rem;display:flex;gap:.6rem;align-items:center;flex-wrap:wrap;position:sticky;top:0;z-index:5}
+.top input{flex:1 1 220px;min-width:0}
+input,select{width:100%;padding:.6rem;border:1px solid var(--ln);border-radius:8px;font:inherit;min-height:44px}
+label{display:block;margin:.5rem 0;font-weight:600}
+.btn{display:inline-block;min-height:44px;padding:.5rem .9rem;border:1px solid var(--ln);border-radius:8px;background:#fff;color:var(--ink);font:inherit;font-weight:600;cursor:pointer;text-decoration:none}
+.btn.pri{background:var(--pri);border-color:var(--pri);color:#fff}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+:focus-visible{outline:3px solid #ffb703;outline-offset:2px}
+.chip{background:#1e3a5f;padding:.3rem .7rem;border-radius:99px;font-size:.85rem}
+.grid{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:1rem;padding:1rem;max-width:1400px;margin:auto}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+section,.card{background:var(--card);border:1px solid var(--ln);border-radius:12px;padding:1rem}
+.mut{color:var(--mut)}.err{color:var(--rf);font-weight:600}
+.lista{list-style:none;padding:0;margin:0 0 .6rem}
+.lnk{background:none;border:0;color:var(--pri);font:inherit;font-weight:600;cursor:pointer;padding:.4rem 0;text-align:left;text-decoration:underline}
+.qa{display:flex;flex-wrap:wrap;gap:.4rem;margin:.6rem 0}
+.qa .btn{font-size:.85rem;padding:.3rem .6rem}
+.tk{border:1px solid var(--ln);border-radius:10px;padding:.7rem;margin:.5rem 0;width:100%;text-align:left;background:#fff;font:inherit;cursor:pointer;display:block}
+.tk[aria-pressed=true]{border:2px solid var(--pri)}
+.b{display:inline-block;padding:.1rem .55rem;border-radius:99px;font-size:.8rem;font-weight:700}
+.verde{background:var(--vb);color:var(--vf)}.amarillo{background:var(--ab);color:var(--af)}.rojo{background:var(--rb);color:var(--rf)}
+.bit{border-left:3px solid var(--ln);padding:.1rem .6rem;margin:.4rem 0;font-size:.9rem}
+dialog{border:0;border-radius:12px;padding:1.2rem;max-width:420px;width:92%}
+dialog::backdrop{background:rgba(0,0,0,.5)}
+#toast{position:fixed;bottom:1rem;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:.6rem 1rem;border-radius:8px;display:none;z-index:9}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:.8rem;margin:1rem}
+.kpi{padding:1rem;border-radius:12px;text-align:center;font-size:2rem;font-weight:800}
+.kpi small{display:block;font-size:.8rem;font-weight:600}
+.wrap{max-width:1100px;margin:auto;padding:0 1rem 2rem}
+.wrap section{margin:1rem 0;overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{border:1px solid var(--ln);padding:.5rem;text-align:left;vertical-align:top}th{background:var(--ink);color:#fff}
+.fases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.8rem}
+details{margin:.4rem 0}summary{cursor:pointer;font-weight:700}
+#barra{position:fixed;inset:0;margin:0;width:100%;height:100%;max-width:none;max-height:none;border:0;padding:0;background:rgba(255,255,255,.45);cursor:progress;overflow:hidden}
+#barra:not(:popover-open){display:none}
+#barra i{position:absolute;top:0;left:0;height:5px;width:100%;background:linear-gradient(90deg,transparent,#0b5cd5,transparent);background-size:40% 100%;background-repeat:no-repeat;animation:corre 1s linear infinite}
+#barra span{position:absolute;top:1rem;left:50%;transform:translateX(-50%);background:#0f1b2d;color:#fff;padding:.5rem 1rem;border-radius:99px;font-weight:700}
+@keyframes corre{from{background-position:-40% 0}to{background-position:140% 0}}
+@media(prefers-reduced-motion:reduce){#barra i{animation:none;background:#0b5cd5}}
+</style></head>
+<body>
+<header class="top"><strong>Configuración</strong><a class="btn" href="index.html">← CRM</a><a class="btn" href="panel.html">Panel</a><span id="rol" class="chip"></span></header>
+<div class="wrap" id="app"><p class="mut">Cargando…</p></div>
+<script>
+// 1) Pegá acá la URL de tu Web App de Apps Script (termina en /exec)
+const API_URL = 'https://script.google.com/macros/s/AKfycbwjCtP9MPdDSjniGaGl2LbCmOY5J1f2FVhMBrHpK4fIDrK63SuLcQF5JpP9umoD-Djt/exec';
+
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ses = () => JSON.parse(sessionStorage.getItem('ses') || 'null');
+
+const TEMA_DEF = { pri: '#0b5cd5', ink: '#0f1b2d', bg: '#f4f6f9', verde: '#0a6b3d', amarillo: '#7a4e00', rojo: '#a31c1c' };
+function aplicarTema(t, previa) {
+  t = { ...TEMA_DEF, ...t }; const r = document.documentElement.style;
+  r.setProperty('--pri', t.pri); r.setProperty('--ink', t.ink); r.setProperty('--bg', t.bg);
+  [['v', 'verde'], ['a', 'amarillo'], ['r', 'rojo']].forEach(([k, n]) => { r.setProperty('--' + k + 'f', t[n]); r.setProperty('--' + k + 'b', 'color-mix(in srgb,' + t[n] + ' 14%,#fff)'); });
+  if (!previa) try { localStorage.setItem('tema', JSON.stringify(t)); } catch (e) {}
+}
+function cargarTema() { _api('tema').then(t => aplicarTema(t)).catch(() => {}); }
+try { aplicarTema(JSON.parse(localStorage.getItem('tema') || '{}'), true); } catch (e) {}
+let _n = 0;
+function cargando(on) {
+  _n += on ? 1 : -1;
+  let b = $('#barra');
+  if (!b) {
+    b = document.createElement('div'); b.id = 'barra'; b.setAttribute('popover', 'manual');
+    b.setAttribute('role', 'progressbar'); b.setAttribute('aria-label', 'Procesando solicitud');
+    b.innerHTML = '<i></i><span>Procesando solicitud…</span>'; document.body.append(b);
+  }
+  const abierto = b.matches(':popover-open');
+  if (_n > 0 && !abierto) b.showPopover();
+  if (_n <= 0 && abierto) { _n = 0; b.hidePopover(); }
+}
+const SOLO_LECTURA = ['login', 'buscar', 'ficha', 'panel'];
+async function api(accion, d = {}) {
+  cargando(true);
+  try {
+    const r = await _api(accion, d);
+    if (SOLO_LECTURA.indexOf(accion) < 0) toast('✓ Listo, se guardó correctamente');
+    return r;
+  } catch (e) {
+    throw (e instanceof TypeError) ? new Error('Sin conexión con el servidor. Revisá tu internet y la URL de Apps Script.') : e;
+  } finally { cargando(false); }
+}
+async function _api(accion, d = {}) {
+  const s = ses() || {};
+  // text/plain evita el preflight CORS con Apps Script
+  const r = await fetch(API_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+    body: JSON.stringify({ accion, pin: s.pin, usuario: s.usuario, ...d })
+  });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error);
+  return j.data;
+}
+
+function toast(m) {
+  let t = $('#toast');
+  if (!t) { t = document.createElement('div'); t.id = 'toast'; t.setAttribute('role', 'status'); document.body.append(t); }
+  t.textContent = m; t.style.display = 'block';
+  setTimeout(() => t.style.display = 'none', 3500);
+}
+
+function pedirLogin() {
+  return new Promise(ok => {
+    if (ses()) { cargarTema(); return ok(ses()); }
+    const d = document.createElement('dialog');
+    d.innerHTML = '<h2>Ingresar</h2><label>Nombre<input id="lu" autocomplete="name"></label><label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><p id="le" class="err" role="alert"></p><button class="btn pri" id="lb">Entrar</button>';
+    document.body.append(d); d.showModal();
+    d.addEventListener('cancel', e => e.preventDefault());
+    $('#lb', d).onclick = async () => {
+      sessionStorage.setItem('ses', JSON.stringify({ pin: $('#lp', d).value, usuario: $('#lu', d).value || 'Usuario' }));
+      try {
+        const r = await api('login');
+        sessionStorage.setItem('ses', JSON.stringify({ ...ses(), rol: r.rol }));
+        d.close(); cargarTema(); ok(ses());
+      } catch (e) { sessionStorage.removeItem('ses'); $('#le', d).textContent = e.message; }
+    };
+  });
+}
+</script>
+<script>
+const CAMPOS = [['pri', 'Color principal (botones y enlaces)'], ['ink', 'Color oscuro (encabezado y texto)'], ['bg', 'Fondo de la aplicación'], ['verde', 'Semáforo verde'], ['amarillo', 'Semáforo amarillo'], ['rojo', 'Semáforo rojo']];
+let T = {};
+const rgb = h => [1, 3, 5].map(i => parseInt(h.substr(i, 2), 16) / 255);
+const lum = h => { const [r, g, b] = rgb(h).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * r + .7152 * g + .0722 * b; };
+const mix = (h, p) => '#' + rgb(h).map(v => Math.round((v * p + (1 - p)) * 255).toString(16).padStart(2, '0')).join('');
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + .05) / (Math.min(x, y) + .05); };
+
+function vista() {
+  $('#app').innerHTML = `<section><h2>Colores de la aplicación</h2>
+  <p class="mut">Los cambios se ven en vivo en esta pantalla. Al tocar <b>Guardar</b> se aplican a todo el equipo.</p>
+  <div id="campos"></div>
+  <p><button class="btn pri" id="gu">Guardar colores</button> <button class="btn" id="re">Restablecer originales</button></p></section>
+  <section><h2>Vista previa</h2>
+  <p><button class="btn pri">Botón principal</button> <button class="btn">Botón secundario</button>
+  <span class="b verde">VERDE</span> <span class="b amarillo">AMARILLO</span> <span class="b rojo">ROJO</span></p>
+  <div class="tk" style="cursor:default"><b>#TK-104 · Notebook Asus</b> <span class="b amarillo">AMARILLO</span><br>Estado: Esperando repuesto</div></section>
+  <section><h2>Control de accesibilidad (WCAG 2.1 AA)</h2><ul id="cont" class="lista"></ul></section>`;
+  $('#campos').innerHTML = CAMPOS.map(([k, n]) => `<label>${n}<br><input type="color" id="c_${k}" value="${T[k]}" style="width:90px;padding:2px"> <code id="h_${k}">${T[k]}</code></label>`).join('');
+  CAMPOS.forEach(([k]) => $('#c_' + k).oninput = e => { T[k] = e.target.value; $('#h_' + k).textContent = T[k]; aplicarTema(T, true); contraste(); });
+  $('#gu').onclick = async () => { try { await api('guardarTema', { tema: T }); aplicarTema(T); } catch (e) { toast(e.message); } };
+  $('#re').onclick = () => { T = { ...TEMA_DEF }; aplicarTema(T, true); vista(); toast('Originales cargados. Tocá Guardar para aplicarlos.'); };
+  contraste();
+}
+function contraste() {
+  const f = [['Texto blanco sobre color principal', T.pri, '#ffffff'], ['Texto blanco sobre color oscuro', T.ink, '#ffffff'], ['Texto oscuro sobre el fondo', T.ink, T.bg],
+    ['Semáforo verde', T.verde, mix(T.verde, .14)], ['Semáforo amarillo', T.amarillo, mix(T.amarillo, .14)], ['Semáforo rojo', T.rojo, mix(T.rojo, .14)]];
+  $('#cont').innerHTML = f.map(([n, a, b]) => { const r = cr(a, b), ok = r >= 4.5; return `<li class="${ok ? '' : 'err'}">${ok ? '✔' : '⚠'} ${n}: ${r.toFixed(1)}:1 ${ok ? '(cumple)' : '(bajo, se recomienda 4.5:1 o más)'}</li>`; }).join('');
+}
+pedirLogin().then(async s => {
+  $('#rol').textContent = s.rol + ' · ' + s.usuario;
+  if (s.rol !== 'Supervisor') return $('#app').innerHTML = '<p class="err">Solo el Supervisor puede cambiar la configuración.</p>';
+  try { T = { ...TEMA_DEF, ...(await api('tema')) }; vista(); } catch (e) { $('#app').innerHTML = `<p class="err">${esc(e.message)}</p>`; }
+});
+</script></body></html>

@@ -49,7 +49,7 @@ details{margin:.4rem 0}summary{cursor:pointer;font-weight:700}
 <header class="top"><strong>CRM Híbrido</strong>
 <input id="q" type="search" placeholder="Buscar: nombre, teléfono, #ID ticket o equipo…" aria-label="Buscador instantáneo">
 <button class="btn pri" id="nuevo">+ Nuevo Cliente</button>
-<a class="btn" href="panel.html" id="lp" hidden>Panel</a><span id="rol" class="chip"></span></header>
+<a class="btn" href="panel.html" id="lp" hidden>Panel</a><a class="btn" href="configuracion.html" id="lc" hidden>⚙ Configuración</a><span id="rol" class="chip"></span></header>
 <main class="grid">
 <section><h2>1. Ficha maestra</h2><ul id="res" class="lista"></ul><div id="c1"><p class="mut">Buscá o creá un cliente.</p></div></section>
 <section><h2>2. Bitácora unificada</h2><div id="c2"></div></section>
@@ -70,12 +70,21 @@ details{margin:.4rem 0}summary{cursor:pointer;font-weight:700}
 
 <script>
 // 1) Pegá acá la URL de tu Web App de Apps Script (termina en /exec)
-const API_URL = 'https://script.google.com/macros/s/AKfycbzc1bIicQ7ecy40KRQawbfMapoDLBlNNPR-AOsmSUhCn7zY6jIBJ8eDQEpU_g_gJ2Ps/exec';
+const API_URL = 'https://script.google.com/macros/s/AKfycbwjCtP9MPdDSjniGaGl2LbCmOY5J1f2FVhMBrHpK4fIDrK63SuLcQF5JpP9umoD-Djt/exec';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ses = () => JSON.parse(sessionStorage.getItem('ses') || 'null');
 
+const TEMA_DEF = { pri: '#0b5cd5', ink: '#0f1b2d', bg: '#f4f6f9', verde: '#0a6b3d', amarillo: '#7a4e00', rojo: '#a31c1c' };
+function aplicarTema(t, previa) {
+  t = { ...TEMA_DEF, ...t }; const r = document.documentElement.style;
+  r.setProperty('--pri', t.pri); r.setProperty('--ink', t.ink); r.setProperty('--bg', t.bg);
+  [['v', 'verde'], ['a', 'amarillo'], ['r', 'rojo']].forEach(([k, n]) => { r.setProperty('--' + k + 'f', t[n]); r.setProperty('--' + k + 'b', 'color-mix(in srgb,' + t[n] + ' 14%,#fff)'); });
+  if (!previa) try { localStorage.setItem('tema', JSON.stringify(t)); } catch (e) {}
+}
+function cargarTema() { _api('tema').then(t => aplicarTema(t)).catch(() => {}); }
+try { aplicarTema(JSON.parse(localStorage.getItem('tema') || '{}'), true); } catch (e) {}
 let _n = 0;
 function cargando(on) {
   _n += on ? 1 : -1;
@@ -122,7 +131,7 @@ function toast(m) {
 
 function pedirLogin() {
   return new Promise(ok => {
-    if (ses()) return ok(ses());
+    if (ses()) { cargarTema(); return ok(ses()); }
     const d = document.createElement('dialog');
     d.innerHTML = '<h2>Ingresar</h2><label>Nombre<input id="lu" autocomplete="name"></label><label>PIN<input id="lp" type="password" inputmode="numeric" autocomplete="current-password"></label><p id="le" class="err" role="alert"></p><button class="btn pri" id="lb">Entrar</button>';
     document.body.append(d); d.showModal();
@@ -132,7 +141,7 @@ function pedirLogin() {
       try {
         const r = await api('login');
         sessionStorage.setItem('ses', JSON.stringify({ ...ses(), rol: r.rol }));
-        d.close(); ok(ses());
+        d.close(); cargarTema(); ok(ses());
       } catch (e) { sessionStorage.removeItem('ses'); $('#le', d).textContent = e.message; }
     };
   });
@@ -145,7 +154,7 @@ const sup = () => ses().rol === 'Supervisor';
 const money = n => '$' + Number(n || 0).toLocaleString('es-AR');
 const run = async fn => { try { await fn(); } catch (e) { toast(e.message); } };
 
-pedirLogin().then(s => { $('#rol').textContent = s.rol + ' · ' + s.usuario; if (sup()) $('#lp').hidden = false; });
+pedirLogin().then(s => { $('#rol').textContent = s.rol + ' · ' + s.usuario; if (sup()) { $('#lp').hidden = false; $('#lc').hidden = false; } });
 
 $('#q').oninput = () => { clearTimeout(tm); tm = setTimeout(() => run(buscar), 300); };
 async function buscar() {
